@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123c8c">
+  <meta name="description" content="منصة MMG المجانية للأدوات الرقمية: إنشاء السيرة الذاتية، مشاركة الملفات، QR، تحويل الصور إلى PDF، ضغط الصور والمزيد.">
+  <meta name="keywords" content="MMG, أدوات مجانية, CV Maker, QR Code, PDF, ضغط الصور, مشاركة الملفات">
+  <title>MMG Tools | أدواتك الرقمية المجانية</title>
+
+  <!-- Google AdSense: كود الناشر الحالي الخاص بـ MMG. فعّل Auto ads من حساب AdSense بعد قبول الموقع. -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4171588641541311" crossorigin="anonymous"></script>
+
+  <!-- مكتبات خارجية للأدوات التي تحتاجها. الموقع نفسه وواجهته في هذا الملف الواحد. -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <style>
+    :root{
+      --navy:#102b59;--blue:#1e40af;--blue2:#2563eb;--cyan:#0ea5e9;--bg:#f3f6fb;
+      --surface:#fff;--text:#17243a;--muted:#64748b;--line:#e2e8f0;--green:#159765;
+      --shadow:0 12px 35px rgba(15,35,75,.08);--radius:18px
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+    a{color:inherit}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .site-header{background:linear-gradient(125deg,#102b59 0%,#1749a2 58%,#1478b8 100%);color:#fff;padding:24px 18px 34px;position:relative;overflow:hidden}
+    .site-header:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff20;border-radius:50%;left:-90px;top:-220px;box-shadow:0 0 0 35px #ffffff0a,0 0 0 75px #ffffff08}
+    .header-inner{max-width:1180px;margin:auto;position:relative;z-index:1}
+    .brand-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .brand-mark{width:48px;height:48px;border-radius:15px;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:900;font-size:21px;box-shadow:0 8px 20px #071b4533}
+    .brand-name{font-weight:850;font-size:22px;letter-spacing:.2px}
+    .brand-sub{font-size:12px;color:#dbeafe;display:block;margin-top:-3px}
+    .header-badge{border:1px solid #ffffff48;background:#ffffff14;border-radius:999px;padding:7px 13px;font-size:12px;color:#eaf3ff;white-space:nowrap}
+    .hero{max-width:760px;padding:34px 0 8px}
+    .hero h1{font-size:clamp(27px,4vw,43px);line-height:1.25;margin:0 0 12px;font-weight:850}
+    .hero p{color:#e2edff;margin:0;max-width:680px;font-size:16px}
+    .hero-points{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+    .hero-points span{background:#ffffff16;border:1px solid #ffffff2e;border-radius:999px;padding:6px 11px;font-size:12px;color:#f0f7ff}
+    .sponsor-wrap{max-width:1180px;margin:20px auto;padding:0 16px}
+    .adsense-wrap{max-width:1180px;margin:14px auto 22px;padding:0 16px;min-height:90px}
+    .adsense-wrap .adsbygoogle{display:block;min-height:90px}
+    .sponsor-slot{background:#fff;border:1px dashed #c5a35b;border-radius:15px;min-height:96px;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 5px 18px rgba(15,35,75,.035)}
+    .sponsor-copy{display:flex;align-items:center;gap:13px}
+    .sponsor-icon{width:43px;height:43px;border-radius:13px;background:#fff5dc;color:#a16b08;display:grid;place-items:center;font-size:21px;flex-shrink:0}
+    .sponsor-slot strong{display:block;color:#604512;font-size:15px}
+    .sponsor-slot p{margin:2px 0 0;color:#846b3d;font-size:13px}
+    .sponsor-cta{background:#12845a;color:white;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:750;font-size:13px;white-space:nowrap}
+    .sponsor-cta:hover{background:#0d704b}
+    .sponsor-live{display:block;text-decoration:none;width:100%;border-radius:15px;overflow:hidden}
+    .sponsor-live img{display:block;width:100%;max-height:170px;object-fit:cover}
+    .main-nav{max-width:1180px;margin:18px auto 22px;padding:0 16px;display:flex;gap:9px;overflow-x:auto;scrollbar-width:thin}
+    .nav-link{flex:0 0 auto;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 14px;color:#34445e;font-size:13px;font-weight:750;transition:.18s}
+    .nav-link:hover,.nav-link.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 7px 16px #1e40af22}
+    .container{max-width:1180px;margin:0 auto 34px;padding:0 16px}
+    .tool-page{display:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,3vw,30px);box-shadow:var(--shadow);min-height:420px}
+    .tool-page.active{display:block;animation:fadeIn .22s ease}
+    @keyframes fadeIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .page-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:23px}
+    .page-icon{width:48px;height:48px;display:grid;place-items:center;background:#edf3ff;color:var(--blue);border-radius:14px;font-size:23px;flex-shrink:0}
+    h2{font-size:23px;line-height:1.35;color:var(--navy);margin:0 0 5px}
+    .page-heading p{margin:0;color:var(--muted);font-size:13px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+    .panel{background:#f8faff;border:1px solid var(--line);border-radius:14px;padding:17px}
+    .panel h3{font-size:15px;color:var(--navy);margin:0 0 13px}
+    .field{margin-bottom:13px}
+    label{display:block;font-size:13px;font-weight:750;color:#334155;margin-bottom:6px}
+    input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=password],textarea,select{width:100%;border:1px solid #d6deea;background:#fff;border-radius:9px;padding:10px 12px;color:var(--text);outline:none;min-height:43px}
+    textarea{resize:vertical;min-height:90px}
+    input:focus,textarea:focus,select:focus{border-color:#6491ee;box-shadow:0 0 0 3px #2563eb15}
+    input[type=file]{width:100%;border:1px dashed #b8c5d8;background:#fff;border-radius:9px;padding:10px;font-size:13px}
+    input[type=color]{width:58px;height:40px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#fff}
+    input[type=range]{width:100%;accent-color:var(--blue)}
+    .btn{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:white;font-weight:800;font-size:13px;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+    .btn:hover{background:#17358e;transform:translateY(-1px)}
+    .btn.secondary{background:#eaf0fb;color:#1e3a70;border:1px solid #d5e0f4}
+    .btn.secondary:hover{background:#dce8fb}
+    .btn.green{background:#12845a}.btn.green:hover{background:#0e704c}
+    .btn.full{width:100%}
+    .button-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+    .hint{font-size:12px;color:var(--muted);margin:7px 0 0}
+    .status{margin-top:12px;padding:10px 12px;border-radius:9px;background:#eef4ff;color:#24447d;font-size:13px;min-height:42px}
+    .status.good{background:#eaf8f1;color:#126342}.status.warn{background:#fff7e8;color:#895d12}.status.bad{background:#fff0f0;color:#a12b2b}
+    .cv-layout{display:grid;grid-template-columns:minmax(300px,.95fr) minmax(320px,1.05fr);gap:22px;align-items:start}
+    .cv-editor{background:#f8faff;border:1px solid var(--line);border-radius:14px;padding:17px}
+    .cv-editor h3{font-size:15px;color:var(--navy);margin:17px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+    .cv-editor h3:first-child{margin-top:0}
+    .two-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .dynamic-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+    .dynamic-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:12px;font-weight:800;color:#40516d}
+    .remove-btn{border:0;background:#fff0f0;color:#b42323;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:800}
+    .cv-paper{background:#fff;border:1px solid #d4dce8;box-shadow:0 8px 24px #152d5015;min-height:720px;padding:32px;color:#29364a;direction:rtl;max-width:100%;overflow-wrap:anywhere}
+    .cv-paper[dir=ltr]{text-align:left}
+    .cv-top{display:flex;align-items:center;gap:17px;border-bottom:3px solid var(--cv-color,#1e40af);padding-bottom:17px;margin-bottom:18px}
+    .cv-photo{width:88px;height:88px;border-radius:50%;object-fit:cover;display:none;border:3px solid var(--cv-color,#1e40af)}
+    .cv-person-name{font-size:25px;color:var(--cv-color,#1e40af);font-weight:850;line-height:1.3}
+    .cv-job{font-size:15px;font-weight:750;color:#526176;margin-top:3px}
+    .cv-contact{font-size:11px;color:#64748b;margin-top:7px;display:flex;flex-wrap:wrap;gap:5px 12px}
+    .cv-section{margin:16px 0}.cv-section[hidden]{display:none!important}
+    .cv-section h4{font-size:14px;color:var(--cv-color,#1e40af);border-bottom:1px solid #dbe2ec;padding-bottom:5px;margin:0 0 8px}
+    .cv-section p{font-size:12px;white-space:pre-line;margin:0;line-height:1.7}
+    .cv-entry{margin:0 0 10px}.cv-entry-head{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:12px}.cv-entry-sub{font-size:11px;color:#64748b}.cv-entry-desc{font-size:12px;white-space:pre-line;margin-top:4px}
+    .tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:11px;color:var(--cv-color,#1e40af);background:#eef4ff;border:1px solid #d6e4ff;border-radius:20px;padding:3px 9px}
+    .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+    .metric{background:#eff4ff;border-radius:12px;padding:14px;text-align:center}.metric strong{display:block;color:var(--blue);font-size:24px}.metric span{font-size:11px;color:#596b88}
+    #qr-result{display:flex;align-items:center;justify-content:center;min-height:240px;background:#f8faff;border:1px dashed #cbd5e1;border-radius:13px;margin-top:14px;padding:15px}
+    #qr-result canvas,#qr-result img{max-width:100%;height:auto;border:9px solid white;border-radius:8px;box-shadow:0 5px 18px #102b591a}
+    .share-code{font-size:20px;font-weight:900;text-align:center;direction:ltr;letter-spacing:1px;color:var(--blue)}
+    .share-steps{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .step-card{background:#f8faff;border:1px solid var(--line);border-radius:13px;padding:15px}
+    .step-num{display:inline-grid;place-items:center;width:27px;height:27px;background:#eaf0ff;color:var(--blue);border-radius:8px;font-weight:900;margin-left:6px}
+    .received-item{background:#eaf8f1;border:1px solid #c9ead9;border-radius:9px;padding:10px;margin-top:9px;font-size:13px}
+    .received-item a{color:#08744c;font-weight:800}
+    .seo-section{max-width:1180px;margin:25px auto;padding:0 16px}
+    .seo-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 25px #102b5908}
+    .seo-card h2{font-size:20px}.seo-card h3{font-size:16px;color:var(--navy);margin:17px 0 5px}.seo-card p,.seo-card li{font-size:13px;color:#526176}
+    .site-footer{margin-top:36px;background:#0d203f;color:#d6e2f5;padding:28px 16px;text-align:center}
+    .footer-inner{max-width:1180px;margin:auto}.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:17px;margin-bottom:12px}.footer-links a{color:#b9d3ff;text-decoration:none;font-size:13px}.site-footer p{font-size:12px;color:#9eb2cf;margin:7px 0}
+    .legal-note{font-size:12px;color:var(--muted);background:#f8faff;padding:13px;border-radius:10px}
+    @media(max-width:900px){.cv-layout,.grid-2{grid-template-columns:1fr}.cv-paper{min-height:560px}}
+    @media(max-width:620px){.brand-name{font-size:18px}.header-badge{display:none}.hero{padding-top:27px}.hero p{font-size:14px}.sponsor-slot{align-items:flex-start;flex-direction:column}.sponsor-cta{width:100%;text-align:center}.share-steps{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,1fr)}.two-fields{grid-template-columns:1fr}.tool-page{padding:16px}.cv-paper{padding:20px}.cv-person-name{font-size:21px}}
+    @media print{
+      body.printing-cv{background:#fff!important}
+      body.printing-cv *{visibility:hidden!important}
+      body.printing-cv #cvPaper,body.printing-cv #cvPaper *{visibility:visible!important}
+      body.printing-cv #cvPaper{position:absolute!important;right:0!important;top:0!important;width:210mm!important;min-height:297mm!important;max-width:none!important;margin:0!important;padding:14mm!important;border:0!important;box-shadow:none!important}
+      @page{size:A4;margin:0}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <a class="brand" href="#home" aria-label="MMG Tools الرئيسية">
+          <span class="brand-mark">MMG</span>
+          <span><span class="brand-name">MMG Tools</span><span class="brand-sub">أدوات رقمية مفيدة ومجانية</span></span>
+        </a>
+        <span class="header-badge">خصوصية • سرعة • بدون تسجيل</span>
+      </div>
+      <div class="hero">
+        <h1>كل أدواتك الرقمية في مكان واحد</h1>
+        <p>أنشئ سيرتك الذاتية، شارك ملفاتك، اصنع رموز QR، حوّل الصور إلى PDF واضغط الصور بسهولة. أدوات عملية تعمل مباشرة من متصفحك.</p>
+        <div class="hero-points"><span>✓ مجانية للاستخدام</span><span>✓ بدون إنشاء حساب</span><span>✓ معالجة الملفات على جهازك</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- مساحة راعٍ علوية: عند الاتفاق مع شركة، استبدل هذا الجزء بكود إعلانها يدويًا. -->
+  <div class="sponsor-wrap" id="sponsor-top">
+    <div class="sponsor-slot">
+      <div class="sponsor-copy"><span class="sponsor-icon">📢</span><div><strong>مساحة إعلانية متاحة للشركات والعلامات التجارية</strong><p>هل تريد الوصول إلى زوار MMG Tools؟ تواصل معنا لحجز إعلان مخصص.</p></div></div>
+      <a class="sponsor-cta" href="https://wa.me/201550464096?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20MMG%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AD%D8%AC%D8%B2%20%D9%85%D8%B3%D8%A7%D8%AD%D8%A9%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%D9%8A%D8%A9." target="_blank" rel="noopener">احجز إعلانك عبر واتساب</a>
+    </div>
+  </div>
+
+  <!-- إعلان Google AdSense متجاوب: الوحدة الإعلانية الأفقية الخاصة بـ MMG -->
+  <div class="adsense-wrap" aria-label="إعلان">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-4171588641541311"
+         data-ad-slot="2138214069"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+  </div>
+  <script>
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+
+  <nav class="main-nav" aria-label="قائمة الأدوات">
+    <a class="nav-link active" href="#cv" data-page="cv">📄 صانع CV</a>
+    <a class="nav-link" href="#share" data-page="share">📡 مشاركة الملفات</a>
+    <a class="nav-link" href="#qr" data-page="qr">▦ صانع QR</a>
+    <a class="nav-link" href="#pdf" data-page="pdf">📑 صور إلى PDF</a>
+    <a class="nav-link" href="#compress" data-page="compress">🗜️ ضغط الصور</a>
+    <a class="nav-link" href="#password" data-page="password">🔐 كلمات المرور</a>
+    <a class="nav-link" href="#words" data-page="words">📝 عداد النصوص</a>
+    <a class="nav-link" href="#about" data-page="about">من نحن</a>
+  </nav>
+
+  <main class="container">
+    <!-- CV MAKER -->
+    <section class="tool-page active" id="page-cv">
+      <div class="page-heading"><span class="page-icon">📄</span><div><h2>صانع السيرة الذاتية الاحترافية</h2><p>أنشئ CV منسقًا بالعربية أو الإنجليزية، وشاهد المعاينة مباشرة ثم اطبعه أو احفظه PDF.</p></div></div>
+      <div class="cv-layout">
+        <div class="cv-editor">
+          <h3>إعدادات التصميم</h3>
+          <div class="two-fields">
+            <div class="field"><label for="cvLang">لغة السيرة</label><select id="cvLang"><option value="ar">العربية</option><option value="en">English</option></select></div>
+            <div class="field"><label for="cvColor">لون التصميم</label><input id="cvColor" type="color" value="#1e40af"></div>
+          </div>
+          <h3>1. البيانات الشخصية</h3>
+          <div class="field"><label for="cvName">الاسم الكامل</label><input id="cvName" type="text" placeholder="مثال: أحمد محمد"></div>
+          <div class="field"><label for="cvJob">المسمى الوظيفي</label><input id="cvJob" type="text" placeholder="مثال: محاسب / مصمم جرافيك"></div>
+          <div class="two-fields">
+            <div class="field"><label for="cvPhone">الهاتف</label><input id="cvPhone" type="tel" placeholder="01000000000"></div>
+            <div class="field"><label for="cvEmail">البريد الإلكتروني</label><input id="cvEmail" type="email" placeholder="name@example.com"></div>
+          </div>
+          <div class="field"><label for="cvAddress">العنوان</label><input id="cvAddress" type="text" placeholder="المدينة، الدولة"></div>
+          <div class="field"><label for="cvLink">LinkedIn أو معرض الأعمال (اختياري)</label><input id="cvLink" type="url" placeholder="https://"></div>
+          <div class="field"><label for="cvPhoto">صورة شخصية (اختياري)</label><input id="cvPhoto" type="file" accept="image/*"></div>
+          <h3>2. الملخص المهني</h3>
+          <div class="field"><textarea id="cvSummary" rows="3" placeholder="اكتب نبذة مختصرة عن خبراتك وأهدافك المهنية"></textarea></div>
+          <h3>3. الخبرات العملية</h3>
+          <div id="cvExperienceList"></div>
+          <button class="btn secondary full" type="button" id="addExperience">＋ إضافة خبرة</button>
+          <h3>4. التعليم والمؤهلات</h3>
+          <div id="cvEducationList"></div>
+          <button class="btn secondary full" type="button" id="addEducation">＋ إضافة مؤهل</button>
+          <h3>5. الدورات والشهادات</h3>
+          <div id="cvCertificateList"></div>
+          <button class="btn secondary full" type="button" id="addCertificate">＋ إضافة دورة أو شهادة</button>
+          <h3>6. المهارات واللغات</h3>
+          <div class="field"><label for="cvSkills">المهارات (افصل بينها بفاصلة)</label><textarea id="cvSkills" rows="2" placeholder="Excel، العمل الجماعي، التصميم"></textarea></div>
+          <div class="field"><label for="cvLanguages">اللغات</label><input id="cvLanguages" type="text" placeholder="العربية (اللغة الأم)، الإنجليزية (جيد جدًا)"></div>
+          <button class="btn green full" type="button" id="printCV">⬇ تحميل / طباعة السيرة الذاتية PDF</button>
+          <p class="hint">عند فتح نافذة الطباعة اختر Save as PDF / حفظ بتنسيق PDF.</p>
+        </div>
+        <div>
+          <div class="page-heading" style="margin-bottom:10px"><div><h2 style="font-size:17px">معاينة السيرة الذاتية</h2><p>تتحدث المعاينة تلقائيًا أثناء الكتابة.</p></div></div>
+          <article class="cv-paper" id="cvPaper" dir="rtl">
+            <div class="cv-top" id="cvTop">
+              <img class="cv-photo" id="cvPreviewPhoto" alt="الصورة الشخصية">
+              <div><div class="cv-person-name" id="cvPreviewName">الاسم الكامل</div><div class="cv-job" id="cvPreviewJob">المسمى الوظيفي</div><div class="cv-contact" id="cvPreviewContact"></div></div>
+            </div>
+            <section class="cv-section" id="cvSummarySection" hidden><h4 id="cvSummaryTitle">الملخص المهني</h4><p id="cvPreviewSummary"></p></section>
+            <section class="cv-section" id="cvExperienceSection" hidden><h4 id="cvExperienceTitle">الخبرات العملية</h4><div id="cvPreviewExperience"></div></section>
+            <section class="cv-section" id="cvEducationSection" hidden><h4 id="cvEducationTitle">التعليم والمؤهلات</h4><div id="cvPreviewEducation"></div></section>
+            <section class="cv-section" id="cvCertificateSection" hidden><h4 id="cvCertificateTitle">الدورات والشهادات</h4><div id="cvPreviewCertificates"></div></section>
+            <section class="cv-section" id="cvSkillsSection" hidden><h4 id="cvSkillsTitle">المهارات</h4><div class="tags" id="cvPreviewSkills"></div></section>
+            <section class="cv-section" id="cvLanguagesSection" hidden><h4 id="cvLanguagesTitle">اللغات</h4><p id="cvPreviewLanguages"></p></section>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILE SHARING -->
+    <section class="tool-page" id="page-share">
+      <div class="page-heading"><span class="page-icon">📡</span><div><h2>مشاركة الملفات مباشرة بين جهازين</h2><p>اتصال نظير إلى نظير (Peer-to-Peer). الملفات تنتقل بين الجهازين ولا تُرفع إلى مساحة تخزين بالموقع.</p></div></div>
+      <div class="legal-note" style="margin-bottom:15px">ملاحظة: تحتاج إلى اتصال إنترنت في الجهازين. تعتمد إمكانية الاتصال على إعدادات الشبكة والجدار الناري؛ قد لا تنجح بعض الشبكات المقيدة. ابدأ بملفات صغيرة للتجربة.</div>
+      <div class="share-steps">
+        <div class="step-card"><h3><span class="step-num">1</span> كود جهازك</h3><label for="myPeerId">شارك هذا الكود مع الجهاز الآخر</label><input id="myPeerId" class="share-code" type="text" readonly value="جاري الاتصال بخدمة الإشارة..."><div class="button-row"><button type="button" class="btn secondary" id="copyPeerId">نسخ الكود</button><button type="button" class="btn secondary" id="refreshPeer">تحديث الكود</button></div></div>
+        <div class="step-card"><h3><span class="step-num">2</span> الاتصال بجهاز آخر</h3><label for="remotePeerId">أدخل كود الجهاز الآخر</label><input id="remotePeerId" type="text" placeholder="الصق كود الجهاز هنا" dir="ltr"><div class="button-row"><button type="button" class="btn" id="connectPeer">اتصال</button></div></div>
+      </div>
+      <div id="peerStatus" class="status warn" role="status">جاري تهيئة خدمة الاتصال...</div>
+      <div class="panel" style="margin-top:16px"><h3>3. اختر الملفات وأرسلها</h3><div class="field"><label for="shareFiles">الملفات (يمكن اختيار أكثر من ملف)</label><input id="shareFiles" type="file" multiple></div><button class="btn green" type="button" id="sendFiles">🚀 إرسال الملفات</button><p class="hint">يفضل إرسال الملفات الكبيرة على دفعات. حجم الملف المقترح للتجربة الأولى أقل من 25 ميجابايت.</p><div id="transferLog" aria-live="polite" style="margin-top:12px"></div></div>
+    </section>
+
+    <!-- QR GENERATOR -->
+    <section class="tool-page" id="page-qr">
+      <div class="page-heading"><span class="page-icon">▦</span><div><h2>صانع رموز QR</h2><p>أنشئ رمزًا للرابط أو النص أو شبكة Wi-Fi أو رقم الهاتف أو البريد الإلكتروني.</p></div></div>
+      <div class="grid-2">
+        <div class="panel"><div class="field"><label for="qrType">نوع رمز QR</label><select id="qrType"><option value="text">نص أو رابط</option><option value="wifi">شبكة Wi-Fi</option><option value="phone">رقم هاتف</option><option value="email">بريد إلكتروني</option><option value="whatsapp">رابط واتساب</option></select></div>
+          <div id="qrSimpleFields"><div class="field"><label for="qrText">النص أو الرابط</label><textarea id="qrText" rows="4" placeholder="https://example.com"></textarea></div></div>
+          <div id="qrWifiFields" hidden><div class="field"><label for="wifiName">اسم الشبكة (SSID)</label><input id="wifiName" type="text" placeholder="اسم شبكة Wi-Fi"></div><div class="field"><label for="wifiPassword">كلمة مرور الشبكة</label><input id="wifiPassword" type="text" placeholder="كلمة المرور"></div><div class="field"><label for="wifiSecurity">نوع الحماية</label><select id="wifiSecurity"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">بدون كلمة مرور</option></select></div></div>
+          <div id="qrPhoneFields" hidden><div class="field"><label for="qrPhone">رقم الهاتف</label><input id="qrPhone" type="tel" placeholder="+201000000000" dir="ltr"></div></div>
+          <div id="qrEmailFields" hidden><div class="field"><label for="qrEmail">البريد الإلكتروني</label><input id="qrEmail" type="email" placeholder="name@example.com"></div><div class="field"><label for="qrSubject">عنوان الرسالة (اختياري)</label><input id="qrSubject" type="text"></div></div>
+          <div id="qrWhatsappFields" hidden><div class="field"><label for="qrWhatsapp">رقم واتساب مع مفتاح الدولة</label><input id="qrWhatsapp" type="tel" placeholder="201000000000" dir="ltr"></div><div class="field"><label for="qrWhatsappText">رسالة جاهزة (اختياري)</label><input id="qrWhatsappText" type="text" placeholder="مرحبًا"></div></div>
+          <button class="btn full" type="button" id="makeQR">إنشاء رمز QR</button><p class="hint">يتم إنشاء الرمز داخل المتصفح باستخدام مكتبة QRCode.</p>
+        </div>
+        <div><div id="qr-result"><span class="hint">سيظهر رمز QR هنا بعد إنشائه.</span></div><div class="button-row"><button class="btn green" type="button" id="downloadQR" disabled>⬇ تحميل PNG</button></div><div id="qrStatus" class="status" style="margin-top:12px">لم يتم إنشاء رمز بعد.</div></div>
+      </div>
+    </section>
+
+    <!-- IMAGES TO PDF -->
+    <section class="tool-page" id="page-pdf">
+      <div class="page-heading"><span class="page-icon">📑</span><div><h2>تحويل الصور إلى PDF</h2><p>اجمع صورة واحدة أو مجموعة صور في ملف PDF متعدد الصفحات.</p></div></div>
+      <div class="panel"><div class="field"><label for="pdfImages">اختر الصور (JPG, PNG, WEBP)</label><input id="pdfImages" type="file" accept="image/*" multiple></div><div class="field"><label for="pdfName">اسم ملف PDF</label><input id="pdfName" type="text" value="MMG-images.pdf"></div><button class="btn green" type="button" id="convertPdf">تحويل وتحميل PDF</button><div id="pdfStatus" class="status" role="status">اختر الصور للبدء.</div></div>
+    </section>
+
+    <!-- IMAGE COMPRESSION -->
+    <section class="tool-page" id="page-compress">
+      <div class="page-heading"><span class="page-icon">🗜️</span><div><h2>ضغط وتصغير الصور</h2><p>قلل حجم الصورة مع التحكم في الجودة، ثم حمّل النسخة المضغوطة.</p></div></div>
+      <div class="grid-2"><div class="panel"><div class="field"><label for="compressImage">اختر صورة</label><input id="compressImage" type="file" accept="image/*"></div><div class="field"><label for="compressQuality">جودة الصورة: <strong id="qualityValue">75%</strong></label><input id="compressQuality" type="range" min="0.1" max="0.95" step="0.05" value="0.75"></div><div class="field"><label for="compressFormat">صيغة الملف الناتج</label><select id="compressFormat"><option value="image/jpeg">JPG (حجم أصغر)</option><option value="image/webp">WebP</option></select></div><button class="btn green full" id="runCompress" type="button">ضغط الصورة وتحميلها</button><div id="compressStatus" class="status">اختر صورة للبدء.</div></div><div class="panel"><h3>ماذا يفعل الضغط؟</h3><p style="font-size:13px;color:#64748b">تتم معالجة الصورة على جهازك باستخدام Canvas. لا يتم رفع الصورة إلى خادم MMG. قد تختلف نسبة تقليل الحجم حسب الصورة والجودة والصيغة المختارة.</p><div id="compressPreview" style="text-align:center;color:#94a3b8;padding:30px 10px">معاينة الصورة ستظهر هنا.</div></div></div>
+    </section>
+
+    <!-- PASSWORD GENERATOR -->
+    <section class="tool-page" id="page-password">
+      <div class="page-heading"><span class="page-icon">🔐</span><div><h2>مولد كلمات مرور قوية</h2><p>أنشئ كلمة مرور عشوائية باستخدام مولد الأرقام الآمن في المتصفح.</p></div></div>
+      <div class="panel" style="max-width:650px"><div class="field"><label for="passwordLength">طول كلمة المرور: <strong id="passwordLengthValue">18</strong></label><input id="passwordLength" type="range" min="8" max="64" value="18"><div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8"><span>8</span><span>64</span></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label><input type="checkbox" id="includeUpper" checked style="width:auto"> أحرف كبيرة A-Z</label><label><input type="checkbox" id="includeLower" checked style="width:auto"> أحرف صغيرة a-z</label><label><input type="checkbox" id="includeNumbers" checked style="width:auto"> أرقام 0-9</label><label><input type="checkbox" id="includeSymbols" checked style="width:auto"> رموز خاصة</label></div>
+        <div class="field" style="margin-top:16px"><label for="passwordOutput">كلمة المرور الناتجة</label><input id="passwordOutput" type="text" readonly dir="ltr" style="font-weight:850;font-size:18px;letter-spacing:1px"></div><div class="button-row"><button class="btn" type="button" id="generatePassword">توليد كلمة جديدة</button><button class="btn secondary" type="button" id="copyPassword">نسخ</button></div><div id="passwordStatus" class="status">كلمات المرور تُنشأ محليًا ولا تُرسل إلى الموقع.</div></div>
+    </section>
+
+    <!-- WORD COUNTER -->
+    <section class="tool-page" id="page-words">
+      <div class="page-heading"><span class="page-icon">📝</span><div><h2>عداد الكلمات والحروف</h2><p>احسب الكلمات والحروف والمسافات والأسطر والفقرات لحظيًا.</p></div></div>
+      <div class="field"><label for="wordText">اكتب أو الصق النص هنا</label><textarea id="wordText" rows="9" placeholder="ابدأ الكتابة أو الصق النص... "></textarea></div>
+      <div class="metric-grid"><div class="metric"><strong id="wordCount">0</strong><span>الكلمات</span></div><div class="metric"><strong id="charCount">0</strong><span>كل الحروف</span></div><div class="metric"><strong id="charNoSpace">0</strong><span>بدون مسافات</span></div><div class="metric"><strong id="lineCount">0</strong><span>الأسطر</span></div></div>
+      <div class="metric-grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><div class="metric"><strong id="paragraphCount">0</strong><span>الفقرات</span></div><div class="metric"><strong id="readingTime">0</strong><span>دقيقة قراءة تقريبًا</span></div></div>
+      <div class="button-row"><button class="btn secondary" type="button" id="clearText">مسح النص</button><button class="btn secondary" type="button" id="copyText">نسخ النص</button></div>
+    </section>
+
+    <!-- ABOUT / PRIVACY -->
+    <section class="tool-page" id="page-about">
+      <div class="page-heading"><span class="page-icon">ℹ️</span><div><h2>عن MMG Tools</h2><p>منصة أدوات رقمية عملية ومتاحة للجميع.</p></div></div>
+      <h3 style="color:var(--navy)">هدفنا</h3><p>تقدم MMG Tools مجموعة من الأدوات البسيطة التي تساعد الطلاب والموظفين وأصحاب الأعمال في مهامهم اليومية، من إعداد السيرة الذاتية إلى تجهيز الملفات والصور.</p>
+      <h3 style="color:var(--navy)">الخصوصية</h3><p>تتم معالجة بيانات السيرة الذاتية والصور والنصوص محليًا داخل المتصفح. لا يرسل الموقع هذه الملفات إلى خادم MMG. أداة مشاركة الملفات تنشئ اتصالًا مباشرًا بين الطرفين عبر خدمة إشارة PeerJS للمساعدة على بدء الاتصال؛ ولا تستخدم مساحة تخزين ملفات بالموقع. قد تستخدم Google AdSense ملفات تعريف الارتباط وتقنيات مشابهة لعرض الإعلانات وفق إعدادات حسابك وسياسات Google.</p>
+      <h3 style="color:var(--navy)">التواصل والإعلانات التجارية</h3><p>للشراكات والإعلانات المخصصة أو الاقتراحات، تواصل معنا عبر واتساب. يتم إضافة إعلانات الشركات يدويًا إلى الموقع بعد الاتفاق.</p>
+      <a class="btn green" href="https://wa.me/201550464096?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20MMG%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9." target="_blank" rel="noopener">تواصل مع MMG عبر واتساب</a>
+      <div class="legal-note" style="margin-top:18px">تنويه: بعض الأدوات تعتمد على مكتبات تُحمّل من خدمات CDN خارجية؛ يلزم اتصال بالإنترنت لاستخدامها. لا يتطلب الموقع قاعدة بيانات أو تسجيل دخول أو لوحة إدارة.</div>
+    </section>
+  </main>
+
+  <!-- مساحة راعٍ سفلية. يمكن استبدال محتواها يدويًا بإعلان شركة عند الاتفاق. -->
+  <div class="sponsor-wrap" id="sponsor-bottom">
+    <div class="sponsor-slot"><div class="sponsor-copy"><span class="sponsor-icon">🤝</span><div><strong>هل ترغب شركتك في رعاية إحدى أدوات MMG؟</strong><p>تواصل معنا لعرض شعار شركتك ورابطها في مساحة إعلانية مخصصة.</p></div></div><a class="sponsor-cta" href="https://wa.me/201550464096?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20MMG%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A." target="_blank" rel="noopener">تواصل لحجز مساحة</a></div>
+  </div>
+
+  <section class="seo-section"><div class="seo-card"><h2>أدوات مجانية تساعدك في إنجاز مهامك اليومية</h2><p>توفر منصة MMG Tools أدوات رقمية يمكن استخدامها من متصفح الكمبيوتر أو الهاتف دون الحاجة إلى تثبيت برامج إضافية أو إنشاء حساب. صممنا الأدوات لتكون واضحة وسهلة الاستخدام مع توفير خيارات عملية لتنزيل النتائج.</p><h3>إنشاء سيرة ذاتية منظمة</h3><p>استخدم صانع السيرة الذاتية لإضافة بياناتك الشخصية وخبراتك وتعليمك ومهاراتك، ثم راجع شكل السيرة قبل طباعتها أو حفظها بصيغة PDF.</p><h3>تحويل الصور وتجهيز الملفات</h3><p>يمكنك جمع عدة صور في ملف PDF واحد أو تقليل حجم صورة لتسهيل مشاركتها. تتم هذه المعالجة محليًا على جهازك داخل المتصفح.</p><h3>إنشاء رموز QR ومشاركة المعلومات</h3><p>أنشئ رموزًا للروابط والنصوص وشبكات Wi-Fi وبيانات الاتصال. كما يمكنك تجربة مشاركة الملفات مباشرة بين جهازين باستخدام الاتصال النظير إلى النظير.</p></div></section>
+
+  <footer class="site-footer"><div class="footer-inner"><div class="footer-links"><a href="#cv">صانع CV</a><a href="#share">مشاركة الملفات</a><a href="#qr">صانع QR</a><a href="#pdf">صور إلى PDF</a><a href="#about">من نحن والخصوصية</a><a href="https://wa.me/201550464096" target="_blank" rel="noopener">اتصل بنا</a></div><p>جميع الحقوق محفوظة © <span id="year"></span> MMG Tools</p><p>أدوات مجانية — بدون حساب — لا توجد لوحة إدارة أو قاعدة بيانات.</p></div></footer>
+
+  <script>
+    'use strict';
+
+    // ---------- Routing ----------
+    const pageNames = ['cv','share','qr','pdf','compress','password','words','about'];
+    function navigate() {
+      let page = location.hash.replace('#','').trim() || 'cv';
+      if (!pageNames.includes(page)) page = 'cv';
+      document.querySelectorAll('.tool-page').forEach(section => section.classList.toggle('active', section.id === `page-${page}`));
+      document.querySelectorAll('.nav-link').forEach(link => link.classList.toggle('active', link.dataset.page === page));
+      if (!location.hash) history.replaceState(null, '', '#cv');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    window.addEventListener('hashchange', navigate);
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ---------- CV Maker ----------
+    const cvFields = ['cvName','cvJob','cvPhone','cvEmail','cvAddress','cvLink','cvSummary','cvSkills','cvLanguages'];
+    let cvPhotoUrl = '';
+    const cvLabels = {
+      ar:{name:'الاسم الكامل',job:'المسمى الوظيفي',summary:'الملخص المهني',experience:'الخبرات العملية',education:'التعليم والمؤهلات',certificates:'الدورات والشهادات',skills:'المهارات',languages:'اللغات'},
+      en:{name:'Full Name',job:'Job Title',summary:'Professional Summary',experience:'Work Experience',education:'Education',certificates:'Courses & Certifications',skills:'Skills',languages:'Languages'}
+    };
+    function addCvItem(type) {
+      const configs = {
+        experience:{container:'cvExperienceList',title:'خبرة عملية',fields:[['role','المسمى الوظيفي','text'],['company','اسم الشركة','text'],['date','الفترة','text'],['description','المهام والإنجازات','textarea']]},
+        education:{container:'cvEducationList',title:'مؤهل دراسي',fields:[['degree','الدرجة أو التخصص','text'],['school','الجامعة أو المدرسة','text'],['date','سنة التخرج','text']]},
+        certificate:{container:'cvCertificateList',title:'دورة أو شهادة',fields:[['name','اسم الدورة أو الشهادة','text'],['organization','الجهة المانحة والسنة','text']]}
+      };
+      const config = configs[type];
+      const item = document.createElement('div'); item.className = 'dynamic-item'; item.dataset.type = type;
+      const top = document.createElement('div'); top.className = 'dynamic-top';
+      const title = document.createElement('span'); title.textContent = config.title;
+      const remove = document.createElement('button'); remove.type='button'; remove.className='remove-btn'; remove.textContent='حذف';
+      remove.addEventListener('click', () => { item.remove(); updateCV(); });
+      top.append(title, remove); item.append(top);
+      config.fields.forEach(([key,placeholder,kind]) => {
+        const field = document.createElement('div'); field.className='field';
+        const input = document.createElement(kind === 'textarea' ? 'textarea' : 'input');
+        if (kind !== 'textarea') input.type = kind;
+        input.dataset.field = key; input.placeholder = placeholder;
+        if (kind === 'textarea') input.rows=2;
+        input.addEventListener('input', updateCV);
+        field.append(input); item.append(field);
+      });
+      document.getElementById(config.container).append(item); updateCV();
+    }
+    function setSection(id, visible) { document.getElementById(id).hidden = !visible; }
+    function makeCvEntry(parent, title, meta, desc) {
+      const entry = document.createElement('div'); entry.className='cv-entry';
+      const head = document.createElement('div'); head.className='cv-entry-head';
+      const main = document.createElement('span'); main.textContent = title || '';
+      const date = document.createElement('span'); date.textContent = meta || '';
+      head.append(main,date); entry.append(head);
+      if (desc) { const sub=document.createElement('div'); sub.className='cv-entry-sub'; sub.textContent=desc; entry.append(sub); }
+      parent.append(entry);
+    }
+    function updateCV() {
+      const lang = document.getElementById('cvLang').value;
+      const labels = cvLabels[lang]; const color = document.getElementById('cvColor').value;
+      const paper = document.getElementById('cvPaper'); paper.dir = lang === 'ar' ? 'rtl' : 'ltr'; paper.style.setProperty('--cv-color',color);
+      document.getElementById('cvPreviewName').textContent = document.getElementById('cvName').value.trim() || labels.name;
+      document.getElementById('cvPreviewJob').textContent = document.getElementById('cvJob').value.trim() || labels.job;
+      const contact = document.getElementById('cvPreviewContact'); contact.replaceChildren();
+      [['cvPhone','📱 '],['cvEmail','✉ '],['cvAddress','📍 '],['cvLink','🔗 ']].forEach(([id,icon]) => {
+        const value=document.getElementById(id).value.trim(); if(value){const span=document.createElement('span');span.textContent=icon+value;contact.append(span);}
+      });
+      const summary=document.getElementById('cvSummary').value.trim(); document.getElementById('cvSummaryTitle').textContent=labels.summary; document.getElementById('cvPreviewSummary').textContent=summary; setSection('cvSummarySection',!!summary);
+      const expRoot=document.getElementById('cvPreviewExperience'); expRoot.replaceChildren(); let hasExp=false;
+      document.querySelectorAll('#cvExperienceList .dynamic-item').forEach(item=>{const get=k=>item.querySelector(`[data-field="${k}"]`).value.trim();const role=get('role'),company=get('company'),date=get('date'),desc=get('description');if(role||company||desc){hasExp=true;makeCvEntry(expRoot,role||company,date,company&&role?company:desc);if(desc&&company&&role){const p=document.createElement('div');p.className='cv-entry-desc';p.textContent=desc;expRoot.lastElementChild.append(p);}}});
+      document.getElementById('cvExperienceTitle').textContent=labels.experience;setSection('cvExperienceSection',hasExp);
+      const eduRoot=document.getElementById('cvPreviewEducation');eduRoot.replaceChildren();let hasEdu=false;
+      document.querySelectorAll('#cvEducationList .dynamic-item').forEach(item=>{const get=k=>item.querySelector(`[data-field="${k}"]`).value.trim();const degree=get('degree'),school=get('school'),date=get('date');if(degree||school){hasEdu=true;makeCvEntry(eduRoot,degree||school,date,degree&&school?school:'');}});
+      document.getElementById('cvEducationTitle').textContent=labels.education;setSection('cvEducationSection',hasEdu);
+      const certRoot=document.getElementById('cvPreviewCertificates');certRoot.replaceChildren();let hasCert=false;
+      document.querySelectorAll('#cvCertificateList .dynamic-item').forEach(item=>{const get=k=>item.querySelector(`[data-field="${k}"]`).value.trim();const name=get('name'),org=get('organization');if(name||org){hasCert=true;makeCvEntry(certRoot,name||org,'',org&&name?org:'');}});
+      document.getElementById('cvCertificateTitle').textContent=labels.certificates;setSection('cvCertificateSection',hasCert);
+      const skills=document.getElementById('cvSkills').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);const skillRoot=document.getElementById('cvPreviewSkills');skillRoot.replaceChildren();skills.forEach(skill=>{const span=document.createElement('span');span.className='tag';span.textContent=skill;skillRoot.append(span);});document.getElementById('cvSkillsTitle').textContent=labels.skills;setSection('cvSkillsSection',skills.length>0);
+      const languages=document.getElementById('cvLanguages').value.trim();document.getElementById('cvLanguagesTitle').textContent=labels.languages;document.getElementById('cvPreviewLanguages').textContent=languages;setSection('cvLanguagesSection',!!languages);
+    }
+    cvFields.forEach(id=>document.getElementById(id).addEventListener('input',updateCV));
+    document.getElementById('cvLang').addEventListener('change',updateCV);document.getElementById('cvColor').addEventListener('input',updateCV);
+    document.getElementById('addExperience').addEventListener('click',()=>addCvItem('experience'));
+    document.getElementById('addEducation').addEventListener('click',()=>addCvItem('education'));
+    document.getElementById('addCertificate').addEventListener('click',()=>addCvItem('certificate'));
+    document.getElementById('cvPhoto').addEventListener('change',event=>{const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('اختر ملف صورة صالحًا.');return;}if(cvPhotoUrl)URL.revokeObjectURL(cvPhotoUrl);cvPhotoUrl=URL.createObjectURL(file);const img=document.getElementById('cvPreviewPhoto');img.src=cvPhotoUrl;img.style.display='block';});
+    document.getElementById('printCV').addEventListener('click',()=>{document.body.classList.add('printing-cv');window.print();});
+    window.addEventListener('afterprint',()=>document.body.classList.remove('printing-cv'));
+
+    // ---------- Secure password generator ----------
+    function randomIndex(max){const array=new Uint32Array(1);crypto.getRandomValues(array);return array[0]%max;}
+    function makePassword(){
+      const groups=[];if(document.getElementById('includeUpper').checked)groups.push('ABCDEFGHJKLMNPQRSTUVWXYZ');if(document.getElementById('includeLower').checked)groups.push('abcdefghijkmnopqrstuvwxyz');if(document.getElementById('includeNumbers').checked)groups.push('23456789');if(document.getElementById('includeSymbols').checked)groups.push('!@#$%&*+-_=?.');
+      if(!groups.length){document.getElementById('passwordStatus').textContent='اختر نوعًا واحدًا على الأقل من الأحرف.';document.getElementById('passwordStatus').className='status warn';return;}
+      const length=Number(document.getElementById('passwordLength').value);let chars=groups.join('');let out=groups.map(g=>g[randomIndex(g.length)]);
+      while(out.length<length)out.push(chars[randomIndex(chars.length)]);
+      for(let i=out.length-1;i>0;i--){const j=randomIndex(i+1);[out[i],out[j]]=[out[j],out[i]];}
+      document.getElementById('passwordOutput').value=out.join('');document.getElementById('passwordStatus').textContent='تم إنشاء كلمة مرور جديدة محليًا.';document.getElementById('passwordStatus').className='status good';
+    }
+    document.getElementById('passwordLength').addEventListener('input',e=>document.getElementById('passwordLengthValue').textContent=e.target.value);
+    document.getElementById('generatePassword').addEventListener('click',makePassword);
+    document.getElementById('copyPassword').addEventListener('click',async()=>{const value=document.getElementById('passwordOutput').value;if(!value)return;try{await navigator.clipboard.writeText(value);document.getElementById('passwordStatus').textContent='تم نسخ كلمة المرور.';}catch{document.getElementById('passwordOutput').select();document.execCommand('copy');document.getElementById('passwordStatus').textContent='تم النسخ.';}});
+
+    // ---------- Word counter ----------
+    function countText(){const text=document.getElementById('wordText').value;const trimmed=text.trim();const words=trimmed?trimmed.split(/\s+/u).length:0;const lines=text?text.split(/\r\n|\r|\n/).length:0;const paragraphs=trimmed?trimmed.split(/\n\s*\n/u).filter(p=>p.trim()).length:0;document.getElementById('wordCount').textContent=words;document.getElementById('charCount').textContent=text.length;document.getElementById('charNoSpace').textContent=text.replace(/\s/g,'').length;document.getElementById('lineCount').textContent=lines;document.getElementById('paragraphCount').textContent=paragraphs;document.getElementById('readingTime').textContent=words?Math.max(1,Math.ceil(words/200)):0;}
+    document.getElementById('wordText').addEventListener('input',countText);
+    document.getElementById('clearText').addEventListener('click',()=>{document.getElementById('wordText').value='';countText();});
+    document.getElementById('copyText').addEventListener('click',async()=>{const text=document.getElementById('wordText').value;if(!text)return;try{await navigator.clipboard.writeText(text);alert('تم نسخ النص.');}catch{alert('تعذر النسخ تلقائيًا في هذا المتصفح.');}});
+
+    // ---------- Image compression ----------
+    const qualityInput=document.getElementById('compressQuality');qualityInput.addEventListener('input',()=>document.getElementById('qualityValue').textContent=Math.round(Number(qualityInput.value)*100)+'%');
+    function readImageFile(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>resolve({img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('تعذر فتح الصورة'));};img.src=url;});}
+    document.getElementById('runCompress').addEventListener('click',async()=>{
+      const file=document.getElementById('compressImage').files?.[0];const status=document.getElementById('compressStatus');if(!file){status.textContent='اختر صورة أولًا.';status.className='status warn';return;}if(!file.type.startsWith('image/')){status.textContent='الملف المحدد ليس صورة.';status.className='status bad';return;}
+      try{status.textContent='جاري ضغط الصورة...';const {img,url}=await readImageFile(file);const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d');const format=document.getElementById('compressFormat').value;if(format==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);}ctx.drawImage(img,0,0);const quality=Number(qualityInput.value);const blob=await new Promise(resolve=>canvas.toBlob(resolve,format,quality));URL.revokeObjectURL(url);if(!blob)throw new Error('تعذر إنشاء الصورة المضغوطة');const outUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=outUrl;a.download='MMG-compressed-'+file.name.replace(/\.[^.]+$/,'')+(format==='image/webp'?'.webp':'.jpg');document.body.append(a);a.click();a.remove();const preview=document.getElementById('compressPreview');preview.replaceChildren();const pimg=document.createElement('img');pimg.src=outUrl;pimg.alt='الصورة بعد الضغط';pimg.style='max-width:100%;max-height:260px;border-radius:10px';preview.append(pimg);const ratio=(100-(blob.size/file.size*100)).toFixed(1);status.textContent=`تم الضغط. الحجم الأصلي: ${(file.size/1024).toFixed(1)} KB — الجديد: ${(blob.size/1024).toFixed(1)} KB — التغيير: ${ratio}%`;status.className='status good';setTimeout(()=>URL.revokeObjectURL(outUrl),60000);}catch(error){status.textContent='حدث خطأ أثناء ضغط الصورة: '+error.message;status.className='status bad';}
+    });
+
+    // ---------- QR code generator ----------
+    const qrType=document.getElementById('qrType');function showQrFields(){const type=qrType.value;document.getElementById('qrSimpleFields').hidden=type!=='text';document.getElementById('qrWifiFields').hidden=type!=='wifi';document.getElementById('qrPhoneFields').hidden=type!=='phone';document.getElementById('qrEmailFields').hidden=type!=='email';document.getElementById('qrWhatsappFields').hidden=type!=='whatsapp';}
+    qrType.addEventListener('change',showQrFields);
+    function wifiEscape(value){return String(value).replace(/([\\;,:\"])/g,'\\$1');}
+    document.getElementById('makeQR').addEventListener('click',()=>{
+      let text='';const type=qrType.value;
+      if(type==='text')text=document.getElementById('qrText').value.trim();
+      if(type==='wifi'){const ssid=document.getElementById('wifiName').value.trim();const pass=document.getElementById('wifiPassword').value;const security=document.getElementById('wifiSecurity').value;if(!ssid){alert('اكتب اسم شبكة Wi-Fi.');return;}text=`WIFI:T:${security};S:${wifiEscape(ssid)};P:${security==='nopass'?'':wifiEscape(pass)};;`;}
+      if(type==='phone'){const phone=document.getElementById('qrPhone').value.trim();if(!phone){alert('اكتب رقم الهاتف.');return;}text='tel:'+phone;}
+      if(type==='email'){const email=document.getElementById('qrEmail').value.trim();if(!email){alert('اكتب البريد الإلكتروني.');return;}const subject=encodeURIComponent(document.getElementById('qrSubject').value.trim());text=`mailto:${email}${subject?'?subject='+subject:''}`;}
+      if(type==='whatsapp'){const phone=document.getElementById('qrWhatsapp').value.replace(/\D/g,'');const message=encodeURIComponent(document.getElementById('qrWhatsappText').value);if(!phone){alert('اكتب رقم واتساب مع مفتاح الدولة.');return;}text=`https://wa.me/${phone}${message?'?text='+message:''}`;}
+      if(!text){alert('أدخل البيانات المطلوبة أولًا.');return;}const result=document.getElementById('qr-result');result.replaceChildren();
+      if(typeof QRCode==='undefined'){document.getElementById('qrStatus').textContent='مكتبة QR لم تُحمّل. تأكد من اتصال الإنترنت ثم حدّث الصفحة.';document.getElementById('qrStatus').className='status bad';return;}
+      new QRCode(result,{text,width:240,height:240,colorDark:'#102b59',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});document.getElementById('downloadQR').disabled=false;document.getElementById('qrStatus').textContent='تم إنشاء رمز QR بنجاح.';document.getElementById('qrStatus').className='status good';
+    });
+    document.getElementById('downloadQR').addEventListener('click',()=>{const result=document.getElementById('qr-result');const canvas=result.querySelector('canvas');const img=result.querySelector('img');let url='';if(canvas)url=canvas.toDataURL('image/png');else if(img&&img.src)url=img.src;if(!url){alert('أنشئ رمز QR أولًا.');return;}const a=document.createElement('a');a.href=url;a.download='MMG-QR.png';a.click();});
+
+    // ---------- Images to PDF ----------
+    function imageFileToJpeg(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('تعذرت قراءة أحد الملفات'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('أحد الملفات ليس صورة صالحة'));img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);resolve({data:canvas.toDataURL('image/jpeg',0.92),width:img.naturalWidth,height:img.naturalHeight});};img.src=reader.result;};reader.readAsDataURL(file);});}
+    document.getElementById('convertPdf').addEventListener('click',async()=>{const files=Array.from(document.getElementById('pdfImages').files||[]);const status=document.getElementById('pdfStatus');if(!files.length){status.textContent='اختر صورة واحدة على الأقل.';status.className='status warn';return;}if(!window.jspdf?.jsPDF){status.textContent='مكتبة PDF لم تُحمّل. تأكد من اتصال الإنترنت وحدّث الصفحة.';status.className='status bad';return;}
+      try{status.textContent='جاري إنشاء ملف PDF...';status.className='status';const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});for(let i=0;i<files.length;i++){const image=await imageFileToJpeg(files[i]);if(i>0)doc.addPage();const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight(),margin=10;const scale=Math.min((pageW-2*margin)/image.width,(pageH-2*margin)/image.height);const w=image.width*scale,h=image.height*scale;doc.addImage(image.data,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h);}let name=document.getElementById('pdfName').value.trim()||'MMG-images.pdf';if(!name.toLowerCase().endsWith('.pdf'))name+='.pdf';doc.save(name);status.textContent=`تم إنشاء ملف PDF من ${files.length} صورة.`;status.className='status good';}catch(error){status.textContent='تعذر إنشاء PDF: '+error.message;status.className='status bad';}
+    });
+
+    // ---------- Peer-to-peer file sharing ----------
+    let peer=null,activeConnection=null,peerInitPromise=null,activeIncoming=null,sendInProgress=false;
+    const peerStatus=document.getElementById('peerStatus');
+    function setPeerStatus(message,type='warn'){peerStatus.textContent=message;peerStatus.className='status '+type;}
+    function logTransfer(message){const item=document.createElement('div');item.className='received-item';item.textContent=message;document.getElementById('transferLog').prepend(item);}
+    function initializePeer(force=false){
+      if(typeof Peer==='undefined'){setPeerStatus('مكتبة مشاركة الملفات لم تُحمّل. تحقق من الإنترنت ثم اضغط تحديث الكود.','bad');return Promise.reject(new Error('PeerJS library unavailable'));}
+      if(!force&&peer&&peer.open)return Promise.resolve(peer);
+      if(!force&&peerInitPromise)return peerInitPromise;
+      if(peer){try{peer.destroy();}catch{}}
+      document.getElementById('myPeerId').value='جاري توليد الكود...';setPeerStatus('جاري الاتصال بخدمة الإشارة لإنشاء كود جهازك...');
+      peerInitPromise=new Promise((resolve,reject)=>{
+        try{peer=new Peer(undefined,{debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
+          peer.on('open',id=>{document.getElementById('myPeerId').value=id;setPeerStatus('جهازك جاهز. أعطِ الكود للطرف الآخر أو أدخل كوده للاتصال.','good');resolve(peer);});
+          peer.on('connection',conn=>attachConnection(conn));
+          peer.on('error',error=>{setPeerStatus('تعذر إنشاء الاتصال: '+(error.type||error.message||'خطأ شبكة')+'. جرّب تحديث الكود.','bad');if(!peer.open)reject(error);});
+          peer.on('disconnected',()=>setPeerStatus('انقطع الاتصال بخدمة الإشارة. اضغط تحديث الكود لإعادة الاتصال.','warn'));
+        }catch(error){reject(error);setPeerStatus('تعذر تهيئة الاتصال.','bad');}
+      }).finally(()=>{peerInitPromise=null;});return peerInitPromise;
+    }
+    function attachConnection(conn){activeConnection=conn;conn.on('open',()=>setPeerStatus('تم الاتصال بالجهاز الآخر بنجاح. يمكنك إرسال الملفات أو استقبالها.','good'));conn.on('data',data=>handleIncomingData(data));conn.on('close',()=>{if(activeConnection===conn)activeConnection=null;setPeerStatus('انتهى اتصال الجهاز الآخر.','warn');});conn.on('error',error=>setPeerStatus('حدث خطأ في نقل الملفات: '+(error.message||'خطأ اتصال'),'bad'));}
+    function handleIncomingData(data){
+      if(typeof data==='string'){try{const msg=JSON.parse(data);if(msg.type==='file-meta'){activeIncoming={name:msg.name,size:msg.size,mime:msg.mime||'application/octet-stream',chunks:msg.chunks,received:0,parts:[]};logTransfer('بدأ استلام الملف: '+msg.name+' ('+(msg.size/1024/1024).toFixed(2)+' MB)');}return;}catch{return;}}
+      if(data instanceof ArrayBuffer&&activeIncoming){activeIncoming.parts.push(data);activeIncoming.received++;if(activeIncoming.received>=activeIncoming.chunks){const done=activeIncoming;activeIncoming=null;const blob=new Blob(done.parts,{type:done.mime});const url=URL.createObjectURL(blob);const row=document.createElement('div');row.className='received-item';const label=document.createElement('span');label.textContent='تم استلام: '+done.name+' — ';const link=document.createElement('a');link.href=url;link.download=done.name;link.textContent='تحميل الملف';row.append(label,link);document.getElementById('transferLog').prepend(row);setPeerStatus('تم استلام الملف بنجاح.','good');}}
+    }
+    document.getElementById('refreshPeer').addEventListener('click',()=>initializePeer(true).catch(()=>{}));
+    document.getElementById('copyPeerId').addEventListener('click',async()=>{const id=document.getElementById('myPeerId').value;if(!id||id==='جاري توليد الكود...'){setPeerStatus('انتظر حتى يظهر كود جهازك.','warn');return;}try{await navigator.clipboard.writeText(id);setPeerStatus('تم نسخ كود جهازك.','good');}catch{document.getElementById('myPeerId').select();document.execCommand('copy');setPeerStatus('تم تحديد الكود. انسخه يدويًا.','good');}});
+    document.getElementById('connectPeer').addEventListener('click',async()=>{const remote=document.getElementById('remotePeerId').value.trim();if(!remote){alert('أدخل كود الجهاز الآخر.');return;}try{await initializePeer();if(remote===peer.id){alert('لا يمكنك الاتصال بكود جهازك نفسه.');return;}setPeerStatus('جاري الاتصال بالجهاز الآخر...');const conn=peer.connect(remote,{reliable:true});attachConnection(conn);}catch(error){setPeerStatus('تعذر بدء الاتصال. حدّث الصفحة وحاول مرة أخرى.','bad');}});
+    document.getElementById('sendFiles').addEventListener('click',async()=>{
+      if(sendInProgress)return;const files=Array.from(document.getElementById('shareFiles').files||[]);if(!files.length){alert('اختر ملفًا واحدًا على الأقل.');return;}if(!activeConnection||!activeConnection.open){alert('اتصل بالجهاز الآخر أولًا وانتظر ظهور حالة الاتصال الناجح.');return;}
+      sendInProgress=true;const button=document.getElementById('sendFiles');button.disabled=true;
+      try{for(const file of files){if(file.size>100*1024*1024)throw new Error('الملف '+file.name+' أكبر من الحد المقترح (100 MB).');const chunkSize=32*1024;const total=Math.ceil(file.size/chunkSize);activeConnection.send(JSON.stringify({type:'file-meta',name:file.name,size:file.size,mime:file.type,chunks:total}));for(let offset=0;offset<file.size;offset+=chunkSize){if(!activeConnection?.open)throw new Error('انقطع الاتصال أثناء النقل.');const buffer=await file.slice(offset,Math.min(offset+chunkSize,file.size)).arrayBuffer();activeConnection.send(buffer);if((offset/chunkSize)%16===15)await new Promise(resolve=>setTimeout(resolve,30));}logTransfer('تم إرسال الملف: '+file.name);setPeerStatus('تم إرسال '+file.name+' بنجاح.','good');}}catch(error){setPeerStatus('تعذر إكمال الإرسال: '+error.message,'bad');}finally{sendInProgress=false;button.disabled=false;}
+    });
+
+    // ---------- Page startup ----------
+    document.getElementById('addExperience').click();document.getElementById('addEducation').click();updateCV();makePassword();countText();navigate();
+    window.addEventListener('load',()=>{setTimeout(()=>initializePeer().catch(()=>{}),500);});
+  </script>
+</body>
+</html>
